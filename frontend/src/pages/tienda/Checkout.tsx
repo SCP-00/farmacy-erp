@@ -236,7 +236,8 @@ function Checkout() {
 
   const sub = subtotal()
   const saldoPts = (cliente as unknown as { puntos?: number })?.puntos ?? 0
-  const valPts = usarPuntos ? Math.min(saldoPts, sub - descuento) : 0
+  const subtotalElegible = Math.max(0, sub - descuento)
+  const valPts = usarPuntos ? Math.min(Math.max(0, saldoPts), Math.floor(subtotalElegible)) : 0
 
   // Costo de envío basado en ciudad
   const TARIFAS_ENVIO: Record<string, number> = {
@@ -258,8 +259,9 @@ function Checkout() {
   const envioGratis = sub >= 50000
   const costoEnvioFinal = envioGratis ? 0 : costoEnvio
 
-  const total = Math.max(0, sub - descuento - valPts + costoEnvioFinal)
-  const ptsGanados = Math.floor(total / 100)
+  const basePuntos = subtotalElegible - valPts
+  const total = basePuntos + costoEnvioFinal
+  const ptsGanados = Math.floor(basePuntos / 100)
 
   // ── Perfil de salud y alérgenos ───────────────────────
   const [alertasInteraccion, setAlertasInteraccion] = useState<any[] | null>(null)
@@ -815,7 +817,7 @@ function Checkout() {
             <div className={`flex justify-between items-end pt-4 mt-4 border-t border-slate-200 ${ventaMut.isPending ? 'animate-pulse' : ''}`}>
               <div>
                 <span className="font-bold text-slate-900 block">Total a pagar</span>
-                {cliente && <span className="text-[10px] text-emerald-600 font-bold uppercase tracking-wider">+ {ptsGanados} pts nuevos</span>}
+                {cliente && <span className="text-[10px] text-emerald-600 font-bold uppercase tracking-wider">+ {ptsGanados} pts estimados</span>}
               </div>
               <span className={`text-2xl font-bold ${ventaMut.isPending ? 'text-gray-400' : 'text-teal-700'}`}>
                 {ventaMut.isPending ? '...' : `$${total.toLocaleString()}`}
