@@ -1,9 +1,8 @@
 # 🌿 Farmacy — ERP y punto de venta para farmacias
 
 **ES:** Punto de venta que **sigue vendiendo sin internet**, tienda B2C, inventario por lotes FEFO, fidelidad por puntos y cuatro medios de pago. TypeScript, PostgreSQL, Redis, Docker.
-**EN:** Pharmacy ERP with an offline-capable POS, B2C storefront, FEFO batch inventory, loyalty points and four payment gateways. 693 automated tests; CI on every pull request.
+**EN:** Pharmacy ERP with an offline-capable POS, B2C storefront, FEFO batch inventory, loyalty points and four payment gateways. The pull-request checks build both apps and test the backend against PostgreSQL.
 
-[![Tests](https://img.shields.io/badge/Tests-693%20%E2%9C%85-brightgreen)](docs/overview.md#-tests)
 [![CI](https://github.com/SCP-00/farmacy-erp/actions/workflows/ci.yml/badge.svg?branch=main)](../../actions)
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue)](LICENSE)
 [![pnpm](https://img.shields.io/badge/pnpm-only-F69220?logo=pnpm&logoColor=white)](#ejecutar-en-local)
@@ -30,7 +29,7 @@ Lo construí dirigiendo agentes de IA. La implementación la generan ellos; el c
 
 - **Alcance y especificación.** Definí qué entraba en la v1 y qué reglas de negocio no se negocian: FEFO en el descuento de lotes, idempotencia del POS offline (que reconectar no duplique stock ni dinero) y cálculo de montos exclusivamente en el servidor.
 - **Modelo de datos.** Diseñé el esquema relacional en PostgreSQL y las invariantes de dinero que el backend hace cumplir.
-- **Criterio de aceptación.** Escribí los casos y mantengo la suite de **693 pruebas** que decide si un cambio se publica.
+- **Criterio de aceptación.** Definí los casos de aceptación y uso los resultados de las pruebas para revisar los cambios.
 - **Integración de pagos.** Cuatro pasarelas (Wompi, Stripe, MercadoPago, efectivo) y el flujo de conciliación de cada una.
 - **Documentación.** Visión técnica, ADR del POS offline-first, guía de despliegue en VPS y matriz de roles.
 
@@ -137,7 +136,7 @@ El instalador y el ejecutable portátil están en la [última versión publicada
 
 ## Calidad
 
-**693 pruebas** (578 unitarias + 12 de integración contra PostgreSQL real + 103 de frontend), CI en cada PR, secret scanning con Gitleaks y E2E con Playwright. Comandos y cobertura: [docs/overview.md](docs/overview.md#-tests).
+GitHub Actions ejecuta pruebas unitarias y de integración del backend con PostgreSQL, compila ambas aplicaciones y comprueba secretos con Gitleaks. El paso de pruebas unitarias permite que el job continúe si falla. La suite de frontend y los escenarios de Playwright se ejecutan por separado. Consulta los [comandos de prueba](docs/overview.md#-tests) y las [ejecuciones de CI](../../actions).
 
 ## Documentación
 
