@@ -4,11 +4,25 @@
 **EN:** Pharmacy ERP with an offline-capable POS, B2C storefront, FEFO batch inventory, loyalty points and four payment gateways. 693 automated tests; CI on every pull request.
 
 [![Tests](https://img.shields.io/badge/Tests-693%20%E2%9C%85-brightgreen)](docs/overview.md#-tests)
-[![CI](https://img.shields.io/badge/CI-passing-brightgreen)](../../actions)
+[![CI](https://github.com/SCP-00/farmacy-erp/actions/workflows/ci.yml/badge.svg?branch=main)](../../actions)
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue)](LICENSE)
-[![pnpm](https://img.shields.io/badge/pnpm-only-F69220?logo=pnpm&logoColor=white)](#-probarlo-sin-instalar-nada)
+[![pnpm](https://img.shields.io/badge/pnpm-only-F69220?logo=pnpm&logoColor=white)](#ejecutar-en-local)
 
 ---
+
+## Product case study — Loyalty rewards
+
+Farmacy lets returning shoppers use points for a discount at checkout. I defined the business rules and acceptance criteria, designed the PostgreSQL model, and directed AI-assisted implementation. The model stores the current balance on the customer and the points applied on each sale. The server calculates the final discount and records the sale and balance updates in one transaction.
+
+**Acceptance criteria.** Award points on eligible merchandise, excluding shipping. A redemption can consume only the points applied to the order. The balance should reflect a paid purchase once, and cancelled orders should leave rewards reconciled. End-to-end payment verification is pending.
+
+| Cart | Checkout rewards | Staff view |
+|---|---|---|
+| [Order summary](docs/screenshots/03-tienda-carrito.png) | [Balance and redemption option](docs/screenshots/14-checkout-datos.png) | [Loyalty program settings overview](docs/screenshots/13-farmaceuta-fidelidad.png) |
+
+Screens from an earlier build. They show where customers see and use points.
+
+**Product hypothesis.** Showing the estimated points at the cart stage could increase redemption on later purchases. Keep the checkout experience the same and compare cart variants for signed-in shoppers with a points balance. Measure the share who complete a paid order with points redeemed within 30 days of exposure. Track paid-checkout conversion as a guardrail.
 
 ## Mi rol en el proyecto
 
@@ -40,7 +54,7 @@ Capturas reales de la aplicación corriendo con backend y PostgreSQL, no maqueta
 | **Checkout — envío** — cliente autenticado. | ![Checkout](docs/screenshots/14-checkout-datos.png) |
 | **Checkout — pagos** — Wompi, Stripe, MercadoPago, Efectivo, Transferencia. | ![Wompi](docs/screenshots/15-checkout-wompi.png) |
 | **Ficha de producto** — info INVIMA/CUM, indicaciones, alérgenos. | ![Producto](docs/screenshots/16-producto-detalle.png) |
-| **Mi cuenta** — pedidos y puntos de fidelidad. | ![Cuenta](docs/screenshots/17-cuenta-pedidos.png) |
+| **Inicio de sesión** — acceso a la cuenta del cliente. | ![Inicio de sesión](docs/screenshots/17-cuenta-pedidos.png) |
 
 **🖥️ Administrador**
 
@@ -85,15 +99,19 @@ Sucursales: [18-sucursales.png](docs/screenshots/18-sucursales.png).
 
 `TypeScript` `React` `Node/Express` `PostgreSQL` `Prisma` `Redis` `WebSocket/SSE` `Docker` `Tauri (escritorio)` `Playwright`
 
-## Probarlo sin instalar nada
+## Ejecutar en local
 
-```bash
-git clone https://github.com/SCP-00/farmacy-erp.git && cd farmacy-erp
-cp .env.example .env
-docker compose -f docker-compose.dev.yml up -d   # PostgreSQL + Redis
-setup.bat                                        # Linux/macOS: ./setup.sh
-./run.ps1                                        # Linux/macOS: backend y frontend con pnpm dev
+Requisitos del entorno de CI y desarrollo: Git, Node.js 24, pnpm 11 y Docker con Compose en ejecución.
+
+```powershell
+git clone https://github.com/SCP-00/farmacy-erp.git
+cd farmacy-erp
+.\setup.ps1
 ```
+
+En Linux o macOS, ejecuta `bash setup.sh` desde la raíz. Los scripts preparan `.env`, PostgreSQL, Redis y los datos de demostración. Revisa su salida para confirmar que las migraciones y los datos semilla se cargaron.
+
+Desde la raíz, abre dos terminales. Ejecuta `pnpm --dir backend dev` en una y `pnpm --dir frontend dev` en la otra.
 
 Abre **http://localhost:5173** (tienda) y **http://localhost:5173/admin/login** (admin).
 
@@ -104,13 +122,11 @@ Abre **http://localhost:5173** (tienda) y **http://localhost:5173/admin/login** 
 | Auxiliar | `auxiliar@farmacy.co` | `Aux@1234` |
 | Cliente | `cliente@ejemplo.co` | `Cliente@1234` |
 
-> El proyecto usa **solo pnpm**: `corepack enable pnpm`.
+Usa estas cuentas con los datos semilla de una instancia local.
 
 ### Descargar para Windows
 
-Instalador más reciente en **[Releases](https://github.com/SCP-00/farmacy-erp/releases/latest)**: `Farmacy_1.0.0_x64-setup.exe` (2 MB, recomendado) o `Farmacy-Portable-1.0.0.exe` (70 MB, sin instalación). También funciona como **PWA** desde Chrome/Edge → menú ⋮ → *Instalar aplicación*.
-
-Windows mostrará SmartScreen porque el ejecutable no está firmado; elige *Ejecutar de todas formas*.
+El instalador y el ejecutable portátil están en la [última versión publicada](https://github.com/SCP-00/farmacy-erp/releases/latest). El cliente de escritorio requiere una instancia de Farmacy. También puedes abrir la aplicación web en Chrome o Edge e instalarla como PWA.
 
 ## Rutas principales
 
