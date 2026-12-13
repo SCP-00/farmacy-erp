@@ -22,7 +22,7 @@ export class VentasService {
    * ÚNICO camino de dinero del sistema (POS y B2C).
    *
    * Reglas de seguridad:
-   *  - `puntosUsados` se recorta al saldo real del cliente (nunca confiar en el cliente).
+   *  - `puntosUsados` se limita al saldo y al subtotal tras descuentos, sin incluir envío.
    *  - `codigoDescuento` se valida y aplica server-side contra la tabla codigos_descuento.
    *  - `precioUnitario` es opcional: si no viene (B2C), se toma del producto en DB.
    *  - El descuento total se limita al subtotal: el total nunca es negativo.
@@ -64,12 +64,9 @@ export class VentasService {
 
       // ── 1) Cliente y puntos: validar saldo real ──────────────
       let cliente: any = null
-      let puntosDescontados = 0
       if (data.clienteId) {
         cliente = await tx.cliente.findUnique({ where: { id: data.clienteId } })
         if (!cliente || !cliente.activo) throw new Error('Cliente no encontrado o inactivo')
-        const solicitados = Math.max(0, Math.floor(data.puntosUsados ?? 0))
-        puntosDescontados = Math.min(solicitados, cliente.puntosAcumulados)
       }
 
       // ── 2) FEFO + detalle con costo de lote (margen real) ────
@@ -148,7 +145,11 @@ export class VentasService {
       descuentoTotal = Math.min(descuentoTotal, subtotal)
 
       const costoEnvio = Math.max(0, data.costoEnvio ?? 0)
-      const total = Math.max(0, subtotal - descuentoTotal - puntosDescontados) + costoEnvio
+      const subtotalElegible = subtotal - descuentoTotal
+      const puntosSolicitados = Math.max(0, Math.floor(data.puntosUsados ?? 0))
+      const saldoPuntos = Math.max(0, cliente?.puntosAcumulados ?? 0)
+      const puntosDescontados = Math.min(puntosSolicitados, saldoPuntos, Math.floor(subtotalElegible))
+      const total = subtotalElegible - puntosDescontados + costoEnvio
 
       // ── 4) Registrar venta (numero lo asigna la secuencia de la DB) ──
       const venta = await tx.venta.create({
