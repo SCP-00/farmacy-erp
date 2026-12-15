@@ -119,7 +119,7 @@ Se niega a ejecutar con `NODE_ENV=production` y exige la variable de confirmaci�
 
 ### Descargar para Windows
 
-Instalador más reciente en **[Releases](https://github.com/SCP-00/farmacy-erp/releases/latest)**: `Farmacy_1.0.0_x64-setup.exe` (2 MB, recomendado) o `Farmacy-Portable-1.0.0.exe` (70 MB, sin instalación). También funciona como **PWA** desde Chrome/Edge → menú ⋮ → *Instalar aplicación*.
+Instalador más reciente en **[Releases](https://github.com/SCP-00/farmacy-erp/releases/latest)**: `Farmacy_1.0.0_x64-setup.exe` (~99 MB, todo incluido: app + servidor + PostgreSQL + Redis, recomendado) o `Farmacy-Portable-1.0.0.exe` (70 MB, sin instalación). También funciona como **PWA** desde Chrome/Edge → menú ⋮ → *Instalar aplicación*.
 
 Windows mostrará SmartScreen porque el ejecutable no está firmado; elige *Ejecutar de todas formas*.
 

@@ -6,10 +6,10 @@
 
 | | 🌐 **PWA instalable** | ⚡ **Tauri (recomendado)** | 🐘 **Electron portable** |
 |---|---|---|---|
-| **Instalación** | Chrome/Edge → "Instalar app" | Instalador NSIS `.exe` (2,3 MB) | Un `.exe` portable (74 MB), sin instalación |
-| **Tamaño** | 0 (usa el navegador ya instalado) | 7,9 MB | 74 MB |
+| **Instalación** | Chrome/Edge → "Instalar app" | Instalador NSIS `.exe` (~99 MB, todo incluido) | Un `.exe` portable (74 MB), sin instalación |
+| **Tamaño** | 0 (usa el navegador ya instalado) | 7,9 MB (app) + runtime embebido (Node, PostgreSQL, Redis) | 74 MB |
 | **Frontend** | Servido por el backend | **Embebido en el .exe** | Servido por el backend |
-| **Servidor** | El que sirve la web | Configurable en el login | `FARMACY_SERVER_URL` o configurable en el login |
+| **Servidor** | El que sirve la web | **Embebido** (PostgreSQL, Redis y API local; también se puede apuntar a otro servidor en el login) | `FARMACY_SERVER_URL` o configurable en el login |
 | **Offline (POS)** | ✅ Outbox IndexedDB | ✅ Outbox IndexedDB | ✅ Outbox IndexedDB |
 | **Ideal para** | Prueba rápida, cajeros con navegador | Producción multi-sucursal | Equipos bloqueados (sin instalar nada) |
 
@@ -35,9 +35,18 @@ El frontend ya es una PWA (manifest + service worker con precache de 82 entradas
 
 Verificación rápida: la app abre en ventana propia (`display: standalone`), con icono verde Farmacy y funciona sin red (el POS encola ventas).
 
-## ⚡ Opción 2 — Tauri (instalador .exe, recomendada)
+## ⚡ Opción 2 — Tauri (instalador .exe todo-en-uno, recomendada)
 
-Compila un binario nativo (~8 MB) que embebe el frontend y usa WebView2 (incluido en Windows 10/11).
+Compila un instalador NSIS (~99 MB) que embebe el frontend y **todo el servidor**: Node, backend compilado, PostgreSQL y Redis embebidos. El usuario no técnico solo ejecuta `Farmacy_1.0.0_x64-setup.exe` y abre Farmacy; no instala nada más.
+
+Al primer arranque el lanzador (`desktop/portable/launcher.cjs`):
+
+1. Crea la base local en `%LOCALAPPDATA%\Farmacy\data\pgdata` (PostgreSQL en `127.0.0.1:55432`, solo escucha local).
+2. Aplica las migraciones SQL y carga los datos demo (27 productos, 3 empleados, lotes; login `admin@farmacy.co` / `Admin@1234`).
+3. Inicia Redis embebido en `127.0.0.1:56379`.
+4. Levanta la API en `http://127.0.0.1:3000` y abre la ventana.
+
+Al cerrar la app se detienen backend, Redis y PostgreSQL en orden. Logs en `%LOCALAPPDATA%\Farmacy\data\logs\`.
 
 ### Requisitos
 - [Rust](https://rustup.rs/) ≥ 1.77 (`rustc --version`)
@@ -47,6 +56,10 @@ Compila un binario nativo (~8 MB) que embebe el frontend y usa WebView2 (incluid
 ### Compilar instalador + ejecutable
 
 ```bash
+# 1. Armar el runtime embebido (Node, backend, PostgreSQL, Redis, lanzador)
+bash desktop/portable/build-runtime.sh
+
+# 2. Compilar la app e instalador
 cd frontend
 pnpm install
 pnpm exec tauri build
@@ -59,7 +72,7 @@ Salida:
 | Ejecutable | `frontend/src-tauri/target/release/farmacy-desktop.exe` |
 | Instalador NSIS | `frontend/src-tauri/target/release/bundle/nsis/Farmacy_1.0.0_x64-setup.exe` |
 
-La ventana carga el frontend compilado (`frontend/dist/`). Sin servidor configurado en el login, el escritorio apunta a `http://localhost:3000/api/v1` (backend local).
+La ventana carga el frontend compilado (`frontend/dist/`) y habla con la API local en `http://127.0.0.1:3000/api/v1` (o con el servidor que se configure en el login).
 
 Modo desarrollo con hot-reload:
 

@@ -102,3 +102,6 @@ Thumbs.db
 # ── Herramientas locales ─────────────────────────────────
 .freebuff/
 scripts-temp/
+
+# Runtime embebido del instalador (se regenera con desktop/portable/build-runtime.sh)
+/runtime/

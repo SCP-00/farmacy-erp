@@ -10,18 +10,7 @@
     "beforeBuildCommand": "pnpm build"
   },
   "app": {
-    "windows": [
-      {
-        "title": "Farmacy — Punto de Venta",
-        "width": 1280,
-        "height": 800,
-        "minWidth": 900,
-        "minHeight": 600,
-        "resizable": true,
-        "fullscreen": false,
-        "center": true
-      }
-    ],
+    "windows": [],
     "security": {
       "csp": null
     }
@@ -34,10 +23,14 @@
       "icons/icon-512.png",
       "icons/icon-192.png"
     ],
+    "resources": {
+      "../../runtime/": "runtime/"
+    },
     "windows": {
       "nsis": {
         "installMode": "currentUser",
-        "languages": ["Spanish"]
+        "languages": ["Spanish"],
+        "compression": "lzma"
       }
     }
   }
