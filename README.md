@@ -1,14 +1,27 @@
 # 🌿 Farmacy — ERP y punto de venta para farmacias
 
 **ES:** Punto de venta que **sigue vendiendo sin internet**, tienda B2C, inventario por lotes FEFO, fidelidad por puntos y cuatro medios de pago. TypeScript, PostgreSQL, Redis, Docker.
-**EN:** Pharmacy ERP with an offline-capable POS, B2C storefront, FEFO batch inventory, loyalty points and four payment gateways. 693 automated tests; CI on every pull request.
+**EN:** Pharmacy ERP with an offline-capable POS, B2C storefront, FEFO batch inventory, loyalty points and four payment gateways. The pull-request checks build both apps and test the backend against PostgreSQL.
 
-[![Tests](https://img.shields.io/badge/Tests-693%20%E2%9C%85-brightgreen)](docs/overview.md#-tests)
-[![CI](https://img.shields.io/badge/CI-passing-brightgreen)](../../actions)
+[![CI](https://github.com/SCP-00/farmacy-erp/actions/workflows/ci.yml/badge.svg?branch=main)](../../actions)
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue)](LICENSE)
-[![pnpm](https://img.shields.io/badge/pnpm-only-F69220?logo=pnpm&logoColor=white)](#-probarlo-sin-instalar-nada)
+[![pnpm](https://img.shields.io/badge/pnpm-only-F69220?logo=pnpm&logoColor=white)](#ejecutar-en-local)
 
 ---
+
+## Product case study — Loyalty rewards
+
+Farmacy lets returning shoppers use points for a discount at checkout. I defined the business rules and acceptance criteria, designed the PostgreSQL model, and directed AI-assisted implementation. The model stores the current balance on the customer and the points applied on each sale. The server calculates the final discount and records the sale and balance updates in one transaction.
+
+**Acceptance criteria.** Award points on eligible merchandise, excluding shipping. A redemption can consume only the points applied to the order. The balance should reflect a paid purchase once, and cancelled orders should leave rewards reconciled. End-to-end payment verification is pending.
+
+| Cart | Checkout rewards | Staff view |
+|---|---|---|
+| [Order summary](docs/screenshots/03-tienda-carrito.png) | [Balance and redemption option](docs/screenshots/14-checkout-datos.png) | [Loyalty program settings overview](docs/screenshots/13-farmaceuta-fidelidad.png) |
+
+Screens from an earlier build. They show where customers see and use points.
+
+**Product hypothesis.** Showing the estimated points at the cart stage could increase redemption on later purchases. Keep the checkout experience the same and compare cart variants for signed-in shoppers with a points balance. Measure the share who complete a paid order with points redeemed within 30 days of exposure. Track paid-checkout conversion as a guardrail.
 
 ## Mi rol en el proyecto
 
@@ -16,7 +29,7 @@ Lo construí dirigiendo agentes de IA. La implementación la generan ellos; el c
 
 - **Alcance y especificación.** Definí qué entraba en la v1 y qué reglas de negocio no se negocian: FEFO en el descuento de lotes, idempotencia del POS offline (que reconectar no duplique stock ni dinero) y cálculo de montos exclusivamente en el servidor.
 - **Modelo de datos.** Diseñé el esquema relacional en PostgreSQL y las invariantes de dinero que el backend hace cumplir.
-- **Criterio de aceptación.** Escribí los casos y mantengo la suite de **693 pruebas** que decide si un cambio se publica.
+- **Criterio de aceptación.** Definí los casos de aceptación y uso los resultados de las pruebas para revisar los cambios.
 - **Integración de pagos.** Cuatro pasarelas (Wompi, Stripe, MercadoPago, efectivo) y el flujo de conciliación de cada una.
 - **Documentación.** Visión técnica, ADR del POS offline-first, guía de despliegue en VPS y matriz de roles.
 
@@ -40,7 +53,7 @@ Capturas reales de la aplicación corriendo con backend y PostgreSQL, no maqueta
 | **Checkout — envío** — cliente autenticado. | ![Checkout](docs/screenshots/14-checkout-datos.png) |
 | **Checkout — pagos** — Wompi, Stripe, MercadoPago, Efectivo, Transferencia. | ![Wompi](docs/screenshots/15-checkout-wompi.png) |
 | **Ficha de producto** — info INVIMA/CUM, indicaciones, alérgenos. | ![Producto](docs/screenshots/16-producto-detalle.png) |
-| **Mi cuenta** — pedidos y puntos de fidelidad. | ![Cuenta](docs/screenshots/17-cuenta-pedidos.png) |
+| **Inicio de sesión** — acceso a la cuenta del cliente. | ![Inicio de sesión](docs/screenshots/17-cuenta-pedidos.png) |
 
 **🖥️ Administrador**
 
@@ -85,15 +98,19 @@ Sucursales: [18-sucursales.png](docs/screenshots/18-sucursales.png).
 
 `TypeScript` `React` `Node/Express` `PostgreSQL` `Prisma` `Redis` `WebSocket/SSE` `Docker` `Tauri (escritorio)` `Playwright`
 
-## Probarlo sin instalar nada
+## Ejecutar en local
 
-```bash
-git clone https://github.com/SCP-00/farmacy-erp.git && cd farmacy-erp
-cp .env.example .env
-docker compose -f docker-compose.dev.yml up -d   # PostgreSQL + Redis
-setup.bat                                        # Linux/macOS: ./setup.sh
-./run.ps1                                        # Linux/macOS: backend y frontend con pnpm dev
+Requisitos del entorno de CI y desarrollo: Git, Node.js 24, pnpm 11 y Docker con Compose en ejecución.
+
+```powershell
+git clone https://github.com/SCP-00/farmacy-erp.git
+cd farmacy-erp
+.\setup.ps1
 ```
+
+En Linux o macOS, ejecuta `bash setup.sh` desde la raíz. Los scripts preparan `.env`, PostgreSQL, Redis y los datos de demostración. Revisa su salida para confirmar que las migraciones y los datos semilla se cargaron.
+
+Desde la raíz, abre dos terminales. Ejecuta `pnpm --dir backend dev` en una y `pnpm --dir frontend dev` en la otra.
 
 Abre **http://localhost:5173** (tienda) y **http://localhost:5173/admin/login** (admin).
 
@@ -104,7 +121,7 @@ Abre **http://localhost:5173** (tienda) y **http://localhost:5173/admin/login** 
 | Auxiliar | `auxiliar@farmacy.co` | `Aux@1234` |
 | Cliente | `cliente@ejemplo.co` | `Cliente@1234` |
 
-> El proyecto usa **solo pnpm**: `corepack enable pnpm`.
+Usa estas cuentas con los datos semilla de una instancia local.
 
 ### Demo reproducible (datos ficticios)
 
@@ -119,9 +136,7 @@ Se niega a ejecutar con `NODE_ENV=production` y exige la variable de confirmaci�
 
 ### Descargar para Windows
 
-Instalador más reciente en **[Releases](https://github.com/SCP-00/farmacy-erp/releases/latest)**: `Farmacy_1.0.0_x64-setup.exe` (2 MB, recomendado) o `Farmacy-Portable-1.0.0.exe` (70 MB, sin instalación). También funciona como **PWA** desde Chrome/Edge → menú ⋮ → *Instalar aplicación*.
-
-Windows mostrará SmartScreen porque el ejecutable no está firmado; elige *Ejecutar de todas formas*.
+El instalador y el ejecutable portátil están en la [última versión publicada](https://github.com/SCP-00/farmacy-erp/releases/latest). El cliente de escritorio requiere una instancia de Farmacy. También puedes abrir la aplicación web en Chrome o Edge e instalarla como PWA.
 
 ## Rutas principales
 
@@ -132,7 +147,7 @@ Windows mostrará SmartScreen porque el ejecutable no está firmado; elige *Ejec
 
 ## Calidad
 
-**693 pruebas** (578 unitarias + 12 de integración contra PostgreSQL real + 103 de frontend), CI en cada PR, secret scanning con Gitleaks y E2E con Playwright. Comandos y cobertura: [docs/overview.md](docs/overview.md#-tests).
+GitHub Actions ejecuta pruebas unitarias y de integración del backend con PostgreSQL, compila ambas aplicaciones y comprueba secretos con Gitleaks. El paso de pruebas unitarias permite que el job continúe si falla. La suite de frontend y los escenarios de Playwright se ejecutan por separado. Consulta los [comandos de prueba](docs/overview.md#-tests) y las [ejecuciones de CI](../../actions).
 
 ## Documentación
 

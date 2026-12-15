@@ -179,6 +179,34 @@ describe('VentasService', () => {
       )
     })
 
+    it('limita el canje al subtotal tras el cupón y conserva el excedente de puntos', async () => {
+      const tx = crearTxMock({
+        cliente: { id: 'cli-1', activo: true, puntosAcumulados: 500 },
+        cupon: { id: 'cupon-1', activo: true, tipo: 'PORCENTAJE', valor: 75 },
+      })
+      mockTransaction.mockImplementation(async (cb: any) => cb(tx))
+      mockDescontarStockFEFO.mockResolvedValue([{ loteId: 'lote-1', cantidad: 1, precioCompra: 100 }])
+      mockVentaCreate.mockResolvedValue({ id: 'v', numero: 7, total: 5000.25, detalles: [] })
+
+      await VentasService.registrarVenta({
+        ...ventaBase,
+        clienteId: 'cli-1',
+        codigoDescuento: 'DEMO75',
+        puntosUsados: 500,
+        costoEnvio: 5000,
+        items: [{ productoId: 'prod-1', cantidad: 1, precioUnitario: 401 }],
+      })
+
+      expect(mockVentaCreate).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({ puntosUsados: 100, total: 5000.25 }),
+      }))
+      expect(mockClienteUpdate).toHaveBeenCalledTimes(1)
+      expect(mockClienteUpdate).toHaveBeenCalledWith({
+        where: { id: 'cli-1' },
+        data: { puntosAcumulados: { decrement: 100 } },
+      })
+    })
+
     it('aplica cupón server-side (PORCENTAJE) e incrementa usos', async () => {
       const tx = crearTxMock({
         cupon: { id: 'cupon-1', codigo: 'FARMACY10', tipo: 'PORCENTAJE', valor: 10, activo: true, fechaInicio: null, fechaFin: null, usosMaximos: null, usosActuales: 0 },
