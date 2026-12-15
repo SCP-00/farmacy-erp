@@ -15,7 +15,8 @@
     "db:migrate": "npx prisma migrate dev --schema=../database/prisma/schema.prisma",
     "db:migrate:deploy": "npx prisma migrate deploy --schema=../database/prisma/schema.prisma",
     "db:push": "npx prisma db push --schema=../database/prisma/schema.prisma",
-    "db:seed": "npx ts-node ../database/seeds/seed.ts",
+    "db:seed": "tsx ../database/seeds/seed.ts",
+    "demo:reset": "tsx ../database/seeds/demo-reset.ts",
     "db:studio": "npx prisma studio --schema=../database/prisma/schema.prisma"
   },
   "dependencies": {

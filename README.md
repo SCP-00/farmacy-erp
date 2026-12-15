@@ -106,6 +106,17 @@ Abre **http://localhost:5173** (tienda) y **http://localhost:5173/admin/login** 
 
 > El proyecto usa **solo pnpm**: `corepack enable pnpm`.
 
+### Demo reproducible (datos ficticios)
+
+Con PostgreSQL y Redis levantados, este comando vacía las tablas de negocio y vuelve a cargar los datos semilla ficticios (catálogo, lotes, empleados y cliente demo):
+
+```bash
+cd backend
+DEMO_RESET_CONFIRM=RESET pnpm run demo:reset
+```
+
+Se niega a ejecutar con `NODE_ENV=production` y exige la variable de confirmación. Detalle en [docs/demo.md](docs/demo.md).
+
 ### Descargar para Windows
 
 Instalador más reciente en **[Releases](https://github.com/SCP-00/farmacy-erp/releases/latest)**: `Farmacy_1.0.0_x64-setup.exe` (2 MB, recomendado) o `Farmacy-Portable-1.0.0.exe` (70 MB, sin instalación). También funciona como **PWA** desde Chrome/Edge → menú ⋮ → *Instalar aplicación*.
